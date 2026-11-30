@@ -32,9 +32,11 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       locizeProjectId: '24717bdc-b48a-4520-a702-88b7f45bcb0a',
-      // Dev-only API key (for `saveMissing`). Empty in production builds —
-      // override at deploy time via `NUXT_PUBLIC_LOCIZE_API_KEY=''`.
-      locizeApiKey: 'lz_api_1AQjKuZRaLQlRQGqPEHWruvNtF1dN8F4',
+      // Empty: no key lives in the repository. For `saveMissing` during
+      // development only, set `NUXT_PUBLIC_LOCIZE_API_KEY` in a local `.env`
+      // (gitignored). Never set it for a production build: everything under
+      // `public` is shipped to the browser.
+      locizeApiKey: '',
       locizeVersion: 'latest',
       locizeCdnType: 'standard',
     },

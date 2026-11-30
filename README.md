@@ -37,11 +37,14 @@ Stack: Nuxt 4.4 · `@nuxtjs/i18n` 10.3 · vue-i18n 11.4 · `locize` 4.7.0
    project wizard asks for an **i18n format**, pick **vue-i18n** (Locize
    stores the messages in vue-i18n-native format: single-brace
    interpolation, pipe-separated plurals).
-2. Either edit the `runtimeConfig.public.locize*` values in
-   [`nuxt.config.ts`](nuxt.config.ts) and the `--project-id` / `--api-key`
-   flags in the `downloadLocales` / `syncLocales` scripts in
-   [`package.json`](package.json) with your own project id + api key,
-   or keep the shipped demo-project credentials to try it out first.
+2. The example points at a public demo project: its id stands in
+   [`nuxt.config.ts`](nuxt.config.ts) and in the `--project-id` flag of
+   the `downloadLocales` / `syncLocales` scripts in
+   [`package.json`](package.json), so it runs without an account. For
+   your own project, replace the id in both places. No API key lives in
+   this repository: downloading needs none, and `syncLocales` and
+   `saveMissing` read yours from the environment, see
+   [Production safety](#production-safety).
 3. Pre-bundle the translations: `npm run downloadLocales` — pulls the
    latest published JSON from Locize into `i18n/locales/{en,de}/*.json`.
    The committed JSON files act as sane defaults so the example builds
@@ -136,8 +139,8 @@ skip it entirely and use one of these instead:
   JSON files, then sync up as above.
 
 To disable `saveMissing` in this example, delete the handler from
-`i18n/i18n.config.ts` (or just remove the `apiKey` from
-`nuxt.config.ts`'s `runtimeConfig.public` so the handler no-ops).
+`i18n/i18n.config.ts` (or just leave `NUXT_PUBLIC_LOCIZE_API_KEY` unset,
+so the handler no-ops).
 
 ### Run time — InContext editor (`?incontext=true`)
 
@@ -211,22 +214,31 @@ for the full details on each release.
 
 ## Production safety
 
-The write-enabled `apiKey` is hardcoded in [`nuxt.config.ts`](nuxt.config.ts)
-only because the demo project is intentionally public. For your own
-project:
+No API key is committed: [`nuxt.config.ts`](nuxt.config.ts) ships an empty
+`locizeApiKey`, and the scripts in [`package.json`](package.json) carry
+none. Everything under `runtimeConfig.public` reaches the browser, so an
+API key belongs there during development only, from a local file:
 
 ```sh
-# .env (gitignored)
+# .env (gitignored), read by Nuxt and by the locize-cli
 NUXT_PUBLIC_LOCIZE_PROJECT_ID=your-project-id
-NUXT_PUBLIC_LOCIZE_API_KEY=your-dev-only-api-key
+NUXT_PUBLIC_LOCIZE_API_KEY=your-dev-only-api-key   # development only, for saveMissing
 NUXT_PUBLIC_LOCIZE_VERSION=latest
 NUXT_PUBLIC_LOCIZE_CDN_TYPE=standard
+LOCIZE_API_KEY=your-api-key                        # only for syncLocales
 ```
 
-Nuxt maps `NUXT_PUBLIC_*` env vars to `runtimeConfig.public.*` at build
-time, so the same keys the plugin reads in dev get overridden in
-production. Deploy production with an **empty**
-`NUXT_PUBLIC_LOCIZE_API_KEY` so `saveMissing` no-ops client-side.
+The locize-cli takes its settings from a flag first, then from a
+`.locize` file (in this folder or your home folder), then from the
+environment. So a key in a `.locize` file wins over `LOCIZE_API_KEY`.
+
+Nuxt maps `NUXT_PUBLIC_*` env vars to `runtimeConfig.public.*`, at build
+time and again when the server starts. Set
+`NUXT_PUBLIC_LOCIZE_API_KEY` **neither where you build for production**
+(`nuxt generate` bakes it into the pages) **nor where the production
+server runs**; then no key is shipped and `saveMissing` no-ops
+client-side. Give the development key the smallest role that can add
+missing keys.
 
 ## IDE setup
 
